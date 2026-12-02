@@ -2,7 +2,7 @@
 
 A web app where a virtual assistant (VA) at a short-term rental company asks a question in plain English and gets a short answer taken **only** from the company's SOPs, with the SOP name and section it came from.
 
-- **Live app:** https://harbor-pine-sop-assistant.vercel.app (test login: `abbasali44ever@gmail.com` / password sent with the submission)
+- **Live app:** https://harbor-pine-sop-assistant.vercel.app (test login: `tester@harborpine.test` / password sent with the submission)
 - **Stack:** Next.js 16 (App Router) on Vercel, Vercel AI SDK 7 with OpenAI, Supabase (Auth + Postgres)
 
 ## What it does
