@@ -181,43 +181,24 @@ function inline(s: string) {
   );
 }
 
-function sopName(title: string) {
-  const m = title.match(/^SOP\s*\d+\s*[:\-–]\s*(.*)$/i);
-  return m ? m[1] : title;
+function sopCode(title: string) {
+  const m = title.match(/^(SOP\s*\d+)/i);
+  return m ? m[1].toUpperCase() : "SOP";
 }
 
-/** Sources as long white pills: one per SOP with its sections. Hover a section to see the exact quote. */
+/** Sources as tiny white pills under the answer. Hover a pill for the SOP name and exact quote. */
 function Sources({ sources }: { sources: ChatSource[] }) {
-  const groups: { sop: string; items: ChatSource[] }[] = [];
-  for (const s of sources) {
-    const g = groups.find((x) => x.sop === s.sop);
-    if (g) g.items.push(s);
-    else groups.push({ sop: s.sop, items: [s] });
-  }
   return (
-    <div className="mt-3 flex flex-wrap gap-2 pl-1">
-      {groups.map((g, i) => (
+    <div className="mt-2 flex flex-wrap gap-1.5 pl-1">
+      {sources.map((s, i) => (
         <span
-          key={g.sop}
-          className="rise-in inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[18px] bg-white px-3.5 py-1.5 text-[12.5px] shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)]"
-          style={{ animationDelay: `${i * 80}ms` }}
+          key={s.sectionId}
+          title={`${s.sop}\n${s.section}\n\n"${s.quote}"`}
+          className="rise-in inline-flex max-w-full cursor-help items-center gap-1.5 rounded-full bg-white px-2.5 py-[3px] text-[11px] leading-none text-[#0b1226] shadow-[0_6px_18px_-10px_rgba(0,0,0,0.6)]"
+          style={{ animationDelay: `${i * 70}ms` }}
         >
-          <span className="inline-flex min-w-0 items-center gap-2">
-            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-[#3a4cc9]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 2.5h5.5L12.5 5.5v8H4z" />
-              <path d="M9.5 2.5v3h3" />
-            </svg>
-            <span className="truncate font-semibold text-[#0b1226]">{sopName(g.sop)}</span>
-          </span>
-          {g.items.map((s) => (
-            <span
-              key={s.sectionId}
-              title={`"${s.quote}"`}
-              className="shrink-0 cursor-help rounded-full bg-[#0b1226]/[0.07] px-2 py-0.5 text-[11.5px] font-medium text-[#3b4566]"
-            >
-              {s.section}
-            </span>
-          ))}
+          <span className="font-semibold">{sopCode(s.sop)}</span>
+          <span className="truncate text-[#4a5475]">{s.section}</span>
         </span>
       ))}
     </div>

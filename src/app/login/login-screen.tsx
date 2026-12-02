@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
-import { Signature } from "@/components/ui/signature";
-import { Logo } from "@/components/logo";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { SignatureTitle, signatureTime } from "@/components/signature-title";
 import { LoginForm } from "./login-form";
 
 /**
@@ -12,47 +11,62 @@ import { LoginForm } from "./login-form";
  * 2. It slides up and shrinks into its place at the top of the login screen.
  * 3. The logo and the login card fade in.
  */
-const SPLASH_SCALE = 1.55;
+const SPLASH_SCALE = 1.6;
+const TEXT = "Welcome to Harbor";
+const FONT = 30;
+const DURATION = 0.7;
+const STAGGER = 0.09;
 
 export function LoginScreen() {
   const sigRef = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState<number | null>(null);
   const [settled, setSettled] = useState(false);
 
+  // Distance from the signature's final spot to the middle of the screen. Re-measured while
+  // the font loads (the signature changes size), until it starts moving up.
   useLayoutEffect(() => {
     const el = sigRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    setOffset(window.innerHeight / 2 - (r.top + r.height / 2));
-  }, []);
+    if (!el || settled) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      // getBoundingClientRect includes the current transform, so undo it.
+      const style = getComputedStyle(el).transform;
+      const m = style && style !== "none" ? new DOMMatrixReadOnly(style) : null;
+      const top = r.top - (m ? m.f : 0);
+      const h = r.height / (m ? m.a || 1 : 1);
+      setOffset(window.innerHeight / 2 - (top + h / 2));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [settled]);
 
-  const onWritten = useCallback(() => setSettled(true), []);
+  useEffect(() => {
+    if (offset === null) return;
+    // Wait for the writing to finish (plus a moment for the font to load), then move up.
+    const t = setTimeout(() => setSettled(true), (signatureTime(TEXT, DURATION, 0, STAGGER) + 0.35) * 1000);
+    return () => clearTimeout(t);
+  }, [offset]);
 
   return (
     <main className="flex h-full flex-col items-center justify-center overflow-y-auto px-4 py-10">
-      <div className="flex w-full max-w-[400px] flex-col items-center">
-        <motion.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={settled ? { opacity: 1, y: 0 } : { opacity: 0, y: -8 }}
-          transition={{ duration: 0.6, delay: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
-        >
-          <Logo className="h-14 w-14" />
-        </motion.div>
+      <div className="flex w-full max-w-[680px] flex-col items-center">
 
         <motion.div
           ref={sigRef}
-          className="mt-3 flex justify-center"
+          className="flex w-full justify-center"
           initial={false}
           animate={
             offset === null ? { opacity: 0 } : settled ? { y: 0, scale: 1, opacity: 1 } : { y: offset, scale: SPLASH_SCALE, opacity: 1 }
           }
           transition={settled ? { duration: 0.9, ease: [0.65, 0, 0.25, 1] } : { duration: 0 }}
         >
-          {offset !== null && <Signature text="Welcome to Harbor" fontSize={46} duration={1.6} delay={0.2} onDone={onWritten} />}
+          {offset !== null && <SignatureTitle text={TEXT} fontSize={FONT} duration={DURATION} stagger={STAGGER} />}
         </motion.div>
 
         <motion.div
-          className="mt-6 w-full"
+          className="mt-6 w-full max-w-[400px]"
           initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
           animate={settled ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: 24, filter: "blur(6px)" }}
           transition={{ duration: 0.7, delay: 0.45, ease: [0.2, 0.8, 0.2, 1] }}

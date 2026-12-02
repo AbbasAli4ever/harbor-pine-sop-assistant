@@ -6,7 +6,7 @@ import type { ChatMessage, ChatSessionRow } from "@/lib/types";
 import { Sidebar, type SopSummary } from "./sidebar";
 import { MessageView, ThinkingView } from "./message";
 import { Composer } from "./composer";
-import { Signature } from "./ui/signature";
+import { SignatureTitle } from "./signature-title";
 import { Logo } from "./logo";
 
 const SUGGESTIONS = ["Can a guest bring a dog to the Harbor Loft?", "The door code isn't working. What do I do?"];
@@ -142,8 +142,9 @@ export function ChatApp({ email, sessions: initialSessions, sessionId: initialSe
         >
           {empty ? (
             <div className="flex h-full flex-col items-center justify-center px-4 pb-52">
-              <Logo className="mb-5 h-14 w-14 rise-in" />
-              <Signature text="Welcome to Harbor" fontSize={52} duration={1.6} delay={0.15} />
+              <div className="w-full max-w-[760px]">
+                <SignatureTitle text="Ask your question" fontSize={38} duration={0.7} delay={0.1} stagger={0.09} />
+              </div>
             </div>
           ) : (
             <div className="mx-auto w-full max-w-[760px] space-y-7 px-4 pb-48 pt-10 sm:px-6 md:pt-14">
@@ -182,7 +183,7 @@ export function ChatApp({ email, sessions: initialSessions, sessionId: initialSe
                 ))}
               </div>
             )}
-            <Composer disabled={busy || !!typingId} onSend={ask} autoFocus />
+            <Composer disabled={busy || !!typingId} onSend={ask} onVoiceError={setError} autoFocus />
             <p className="mt-2.5 text-center text-[12px] font-medium text-[#2a3566]">
               Answers come only from the SOPs. Always check the source before replying to a guest.
             </p>

@@ -164,24 +164,8 @@ body {
   to { transform: rotate(360deg); }
 }
 
-/* ---------- Signature writing ---------- */
-
-.font-signature {
-  font-family: var(--font-signature), cursive;
-}
 .font-display {
   font-family: var(--font-display), var(--font-geist-sans), sans-serif;
-}
-
-@keyframes sig-reveal {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-@keyframes sig-stroke {
-  to { stroke-dashoffset: 0; }
-}
-@keyframes sig-fill {
-  to { fill-opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

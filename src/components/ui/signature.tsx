@@ -1,104 +1,177 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { motion } from "framer-motion";
+import opentype from "opentype.js";
+import { cn } from "@/lib/utils";
 
-/**
- * Handwritten signature text. The outline of each letter is drawn stroke by stroke from
- * left to right, then the ink fills in, like someone signing.
- *
- *   <Signature text="Welcome to Harbor" fontSize={48} duration={1.5} />
- */
-type Props = {
-  text: string;
-  fontSize?: number;
-  /** Seconds to write the whole text. */
-  duration?: number;
-  /** Seconds to wait before writing. */
-  delay?: number;
+interface SignatureProps {
+  /** Text to generate signature for */
+  text?: string;
+  /** Color of the signature path */
   color?: string;
+  /** Font size of the signature */
+  fontSize?: number;
+  /** Animation duration in seconds */
+  duration?: number;
+  /** Delay before animation starts in seconds */
+  delay?: number;
+  /** Additional CSS classes */
   className?: string;
-  onDone?: () => void;
-};
+  /** Only animate when in view */
+  inView?: boolean;
+  /** Only animate once */
+  once?: boolean;
+  /** Custom font URL to load */
+  fontUrl?: string;
+  /** Seconds between the start of each letter (default 0.2) */
+  stagger?: number;
+}
 
-export function Signature({ text, fontSize = 48, duration = 1.5, delay = 0, color = "#ffffff", className = "", onDone }: Props) {
-  const textRef = useRef<SVGTextElement>(null);
-  const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
-  const [len, setLen] = useState(4000);
-  const id = `sig${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+export function Signature({
+  text = "Signature",
+  color = "currentColor",
+  fontSize = 32,
+  duration = 1.5,
+  delay = 0,
+  className,
+  inView = false,
+  once = true,
+  fontUrl,
+  stagger = 0.2,
+}: SignatureProps) {
+  const [paths, setPaths] = useState<string[]>([]);
+  const [width, setWidth] = useState<number>(300);
+  const height = fontSize * 3; // Give plenty of vertical space
+  const horizontalPadding = fontSize * 0.1;
+  const topMargin = fontSize * 1.5; // Shift down
+  const baseline = topMargin;
+  const maskId = `signature-reveal-${useId().replace(/:/g, "")}`;
 
-  useLayoutEffect(() => {
-    const measure = () => {
-      const el = textRef.current;
-      if (!el) return;
-      const b = el.getBBox();
-      const pad = fontSize * 0.18;
-      setBox({ x: b.x - pad, y: b.y - pad, w: b.width + pad * 2, h: b.height + pad * 2 });
-      // Generous dash length so every glyph outline starts hidden.
-      setLen(Math.ceil(b.width * 6 + 400));
-    };
-    measure();
-    // Re-measure once the web font has loaded.
-    document.fonts?.ready.then(measure);
-  }, [text, fontSize]);
+  useEffect(() => {
+    async function load() {
+      try {
+        let font;
+        const fontPaths = fontUrl 
+          ? [fontUrl] 
+          : [
+              "/LastoriaBoldRegular.otf",
+              "./LastoriaBoldRegular.otf",
+              "https://www.componentry.fun/LastoriaBoldRegular.otf",
+            ];
 
-  useLayoutEffect(() => {
-    if (!onDone) return;
-    const t = setTimeout(onDone, (delay + duration + 0.35) * 1000);
-    return () => clearTimeout(t);
-  }, [delay, duration, onDone]);
+        for (const path of fontPaths) {
+          try {
+            font = await opentype.load(path as string);
+            break;
+          } catch {
+            // Try next path
+          }
+        }
 
-  const vb = box ?? { x: 0, y: -fontSize, w: fontSize * text.length * 0.5, h: fontSize * 1.4 };
+        if (!font) {
+          throw new Error("Font could not be loaded from any path");
+        }
+
+        let x = horizontalPadding;
+        const newPaths: string[] = [];
+
+        for (const char of text) {
+          const glyph = font.charToGlyph(char);
+          const path = glyph.getPath(x, baseline, fontSize);
+          newPaths.push(path.toPathData(3));
+
+          const advanceWidth = glyph.advanceWidth ?? font.unitsPerEm;
+          x += advanceWidth * (fontSize / font.unitsPerEm);
+        }
+
+        setPaths(newPaths);
+        setWidth(x + horizontalPadding);
+      } catch (error) {
+        console.error("Signature component font load error:", error);
+        setPaths([]);
+        setWidth(text.length * fontSize * 0.6);
+      }
+    }
+
+    load();
+  }, [text, fontSize, baseline, horizontalPadding, fontUrl]);
+
+  const variants = {
+    hidden: { pathLength: 0, opacity: 0 },
+    visible: { pathLength: 1, opacity: 1 },
+  };
 
   return (
-    <svg
-      viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
-      width={vb.w}
-      height={vb.h}
-      className={`max-w-full overflow-visible ${className}`}
-      role="img"
-      aria-label={text}
-      style={{ visibility: box ? "visible" : "hidden" }}
+    <motion.svg
+      key={paths.length}
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      fill="none"
+      className={cn("text-foreground overflow-visible", className)}
+      initial="hidden"
+      whileInView={inView ? "visible" : undefined}
+      animate={inView ? undefined : "visible"}
+      viewport={{ once }}
     >
       <defs>
-        <clipPath id={`${id}-reveal`}>
-          <rect
-            x={vb.x}
-            y={vb.y}
-            height={vb.h}
-            width={vb.w}
-            style={{
-              transformOrigin: `${vb.x}px 0px`,
-              animation: box ? `sig-reveal ${duration}s cubic-bezier(.55,.1,.35,1) ${delay}s both` : undefined,
-            }}
-          />
-        </clipPath>
+        <mask id={maskId} maskUnits="userSpaceOnUse">
+          {paths.map((d, i) => (
+            <motion.path
+              key={i}
+              d={d}
+              stroke="white"
+              strokeWidth={fontSize * 0.22}
+              fill="none"
+              variants={variants}
+              transition={{
+                pathLength: {
+                  delay: delay + i * stagger,
+                  duration,
+                  ease: "easeInOut",
+                },
+                opacity: {
+                  delay: delay + i * stagger + 0.01,
+                  duration: 0.01,
+                },
+              }}
+              vectorEffect="non-scaling-stroke"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ))}
+        </mask>
       </defs>
-      <g clipPath={`url(#${id}-reveal)`}>
-        <text
-          ref={textRef}
-          x="0"
-          y="0"
-          fontSize={fontSize}
-          className="font-signature"
-          fill={color}
+
+      {paths.map((d, i) => (
+        <motion.path
+          key={i}
+          d={d}
           stroke={color}
-          strokeWidth={fontSize / 48}
-          strokeLinecap="round"
+          strokeWidth={2}
+          fill="none"
+          variants={variants}
+          transition={{
+            pathLength: {
+              delay: delay + i * stagger,
+              duration,
+              ease: "easeInOut",
+            },
+            opacity: {
+              delay: delay + i * stagger + 0.01,
+              duration: 0.01,
+            },
+          }}
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="butt"
           strokeLinejoin="round"
-          style={
-            box
-              ? ({
-                  strokeDasharray: len,
-                  strokeDashoffset: len,
-                  fillOpacity: 0,
-                  animation: `sig-stroke ${duration}s ease-in-out ${delay}s forwards, sig-fill ${duration * 0.45}s ease-out ${delay + duration * 0.7}s forwards`,
-                } as React.CSSProperties)
-              : undefined
-          }
-        >
-          {text}
-        </text>
+        />
+      ))}
+
+      <g mask={`url(#${maskId})`}>
+        {paths.map((d, i) => <path key={i} d={d} fill={color} />)}
       </g>
-    </svg>
+    </motion.svg>
   );
 }

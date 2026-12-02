@@ -17,6 +17,8 @@ A web app where a virtual assistant (VA) at a short-term rental company asks a q
 | 6. Login required | Supabase Auth with email and password. There is no public sign-up: accounts are created by an admin, and sign-ups are switched off in Supabase too, so the API can't be used to make one. `src/proxy.ts` redirects signed-out visitors to `/login`, and every page and API route checks the user again on the server. Row level security means a user can only read their own chats. |
 | 7. Deployed | Vercel (link above). |
 
+**Extra: voice input.** The mic button in the input bar uses Deepgram live speech-to-text (`nova-3`). Words appear in the box while you talk, and small level lines next to the mic move with your voice. The browser never sees the Deepgram key: `/api/stt-token` (login required) swaps it for a 30-second token, and the browser streams mic audio to Deepgram over a WebSocket with that token. Audio recorded while the connection opens is buffered, so the first words aren't lost.
+
 ## How it works
 
 ```
@@ -49,7 +51,8 @@ Question ──► /api/chat (checks login)
 | `src/app/api/chat/route.ts` | Auth check, session and message storage, calls the answer engine |
 | `src/proxy.ts` | Refreshes the Supabase session and redirects signed-out users |
 | `supabase/migrations/0001_chat.sql` | Tables and row level security policies |
-| `src/components/` | Chat UI, sidebar, moving wave background |
+| `src/components/` | Chat UI, sidebar, moving wave background, Componentry signature |
+| `src/hooks/use-deepgram.ts` + `src/app/api/stt-token/route.ts` | Live voice input |
 | `scripts/eval.mts` | Test questions for the answer engine (`pnpm eval`) |
 
 ## Run it locally
@@ -67,6 +70,7 @@ cp .env.example .env.local   # then fill in the values
 OPENAI_API_KEY=sk-...
 NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>
+DEEPGRAM_API_KEY=<Deepgram key with the Member role>   # for voice input
 # optional
 OPENAI_MODEL=gpt-5.4-mini
 OPENAI_REASONING_EFFORT=low
@@ -100,5 +104,6 @@ Add or edit a markdown file in `sops/`. Use a `#` title (for example `# SOP 11: 
 - **Answers are not streamed.** The full answer is checked before it is shown, so the user sees a "Reading the SOPs..." state for a few seconds instead of text appearing word by word.
 - **Follow-up questions use the last 6 messages** of the chat. Very long chats lose older context.
 - **No roles or admin view.** Every signed-in user is a VA and sees only their own chats.
-- **No rate limiting** beyond what OpenAI and Supabase enforce.
+- **No rate limiting** beyond what OpenAI, Deepgram and Supabase enforce.
+- **Voice input needs a browser with MediaRecorder and mic permission.** It is tuned for English.
 - **Email and password only, admin-created accounts.** No sign-up, password reset screen or social login.
