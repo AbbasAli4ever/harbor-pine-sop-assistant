@@ -175,7 +175,7 @@ export function ChatApp({ email, sessions: initialSessions, sessionId: initialSe
                   <button
                     key={s}
                     onClick={() => ask(s)}
-                    className="glass-white rise-in rounded-full px-4 py-2 text-[13.5px] text-white transition hover:bg-white/25"
+                    className="rise-in rounded-full bg-white/90 px-4 py-2 text-[13.5px] font-medium text-[#0b1226] shadow-[0_8px_24px_-12px_rgba(10,16,40,0.55)] ring-1 ring-white/60 backdrop-blur-md transition hover:bg-white"
                     style={{ animationDelay: `${900 + i * 120}ms` }}
                   >
                     {s}
