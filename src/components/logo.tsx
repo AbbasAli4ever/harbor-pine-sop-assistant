@@ -1,15 +1,27 @@
-export function Logo({ className = "h-8 w-8" }: { className?: string }) {
+/** Harbor & Pine mark: a split pine of six folded branches, in white. */
+export function Logo({ className = "h-8 w-8", color = "#ffffff" }: { className?: string; color?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <defs>
-        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#dbe8ff" />
-          <stop offset="100%" stopColor="#7c95ff" />
-        </linearGradient>
-      </defs>
-      <rect x="1" y="1" width="30" height="30" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)" />
-      <path d="M16 6.5 L21.5 15 H18.6 L22.5 20.5 H9.5 L13.4 15 H10.5 Z" fill="url(#lg)" />
-      <path d="M7 24.2 C 10 22.4, 13 22.4, 16 24.2 S 22 26, 25 24.2" fill="none" stroke="url(#lg)" strokeWidth="1.8" strokeLinecap="round" />
+    <svg viewBox="0 0 32 32" className={className} aria-hidden fill={color}>
+      {/* left half */}
+      <path d="M14.6 5 V12 L9 12 Z" />
+      <path d="M14.6 10.5 V18 L8 18 Z" />
+      <path d="M14.6 16.5 V24.5 L7.5 24.5 Z" />
+      <rect x="13.4" y="5" width="1.2" height="22" />
+      {/* right half */}
+      <path d="M17.4 5 V12 L23 12 Z" />
+      <path d="M17.4 10.5 V18 L24 18 Z" />
+      <path d="M17.4 16.5 V24.5 L24.5 24.5 Z" />
+      <rect x="17.4" y="5" width="1.2" height="22" />
     </svg>
+  );
+}
+
+/** Logo mark plus the HARBOR PINE wordmark. */
+export function Wordmark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`flex items-center gap-2.5 text-white ${className}`}>
+      <Logo className="h-7 w-7" />
+      <span className="font-display text-[19px] font-extrabold uppercase leading-none tracking-[-0.02em]">Harbor Pine</span>
+    </span>
   );
 }

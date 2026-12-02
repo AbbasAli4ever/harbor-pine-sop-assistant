@@ -10,20 +10,20 @@ export function Backdrop() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       {/* Base night-sky gradient */}
-      <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,#111a36_0%,#0a1024_45%,#070b17_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(130%_90%_at_50%_0%,#141d3d_0%,#0d1430_45%,#0a1024_100%)]" />
 
       {/* Drifting blurred shapes */}
       <div
-        className="backdrop-blob left-[-10vw] top-[-12vh] h-[55vh] w-[55vh] bg-[#3b4fd8]"
-        style={{ animation: "drift-a 26s ease-in-out infinite", opacity: 0.32 }}
+        className="backdrop-blob left-[-12vw] top-[-14vh] h-[70vh] w-[70vh] bg-[#3a4cc9]"
+        style={{ animation: "drift-a 26s ease-in-out infinite", opacity: 0.3 }}
       />
       <div
-        className="backdrop-blob right-[-8vw] top-[8vh] h-[48vh] w-[48vh] bg-[#7a5cff]"
-        style={{ animation: "drift-b 32s ease-in-out infinite", opacity: 0.22 }}
+        className="backdrop-blob right-[-12vw] top-[2vh] h-[68vh] w-[68vh] bg-[#4a4fd0]"
+        style={{ animation: "drift-b 32s ease-in-out infinite", opacity: 0.26 }}
       />
       <div
-        className="backdrop-blob left-[30vw] top-[38vh] h-[40vh] w-[40vh] bg-[#2f8fd6]"
-        style={{ animation: "drift-c 38s ease-in-out infinite", opacity: 0.18 }}
+        className="backdrop-blob left-[25vw] top-[30vh] h-[60vh] w-[60vh] bg-[#3d5bd6]"
+        style={{ animation: "drift-c 38s ease-in-out infinite", opacity: 0.2 }}
       />
 
       {/* Waves: full width, bottom of the screen */}

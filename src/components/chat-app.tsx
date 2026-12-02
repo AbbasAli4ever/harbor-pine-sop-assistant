@@ -1,18 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ChatMessage, ChatSessionRow } from "@/lib/types";
 import { Sidebar, type SopSummary } from "./sidebar";
 import { MessageView, ThinkingView } from "./message";
 import { Composer } from "./composer";
+import { Signature } from "./ui/signature";
+import { Logo } from "./logo";
 
-const SUGGESTIONS = [
-  "Can a guest bring a dog to the Harbor Loft?",
-  "The door code isn't working. What do I do?",
-  "Where does a guest park at Bellview Tower?",
-  "How fast do we refund a damage deposit?",
-];
+const SUGGESTIONS = ["Can a guest bring a dog to the Harbor Loft?", "The door code isn't working. What do I do?"];
 
 type Props = {
   email: string;
@@ -27,22 +24,30 @@ export function ChatApp({ email, sessions: initialSessions, sessionId: initialSe
   const [sessions, setSessions] = useState(initialSessions);
   const [sessionId, setSessionId] = useState(initialSessionId);
   const [messages, setMessages] = useState(initialMessages);
+  const [typingId, setTypingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const stick = useRef(true);
+  const tempSeq = useRef(0);
+
+  const scrollToEnd = useCallback((smooth = false) => {
+    const el = scrollRef.current;
+    if (el && stick.current) el.scrollTo({ top: el.scrollHeight, behavior: smooth ? "smooth" : "auto" });
+  }, []);
 
   useEffect(() => {
-    const el = scrollRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: messages.length > initialMessages.length ? "smooth" : "auto" });
-  }, [messages.length, busy, initialMessages.length]);
+    stick.current = true;
+    scrollToEnd(messages.length > initialMessages.length);
+  }, [messages.length, busy, initialMessages.length, scrollToEnd]);
 
   async function ask(question: string) {
-    if (busy) return;
+    if (busy || typingId) return;
     setError(null);
     setBusy(true);
     const temp: ChatMessage = {
-      id: `temp-${Date.now()}`,
+      id: `temp-${++tempSeq.current}`,
       role: "user",
       content: question,
       status: null,
@@ -81,6 +86,7 @@ export function ChatApp({ email, sessions: initialSessions, sessionId: initialSe
         setError(data.error ?? "Something went wrong. Please try again.");
         return;
       }
+      setTypingId(data.assistantMessage.id);
       setMessages((m) => [...m.filter((x) => x.id !== temp.id), data.userMessage, data.assistantMessage]);
     } catch {
       setMessages((m) => m.map((x) => (x.id === temp.id ? { ...x, failed: true } : x)));
@@ -117,28 +123,42 @@ export function ChatApp({ email, sessions: initialSessions, sessionId: initialSe
           <button
             onClick={() => setSidebarOpen(true)}
             aria-label="Open chats"
-            className="glass grid h-10 w-10 place-items-center rounded-full text-ink-soft"
+            className="glass grid h-10 w-10 place-items-center rounded-full text-white"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               <path d="M4 7h16M4 12h10M4 17h16" />
             </svg>
           </button>
-          <span className="text-sm font-medium text-ink-soft">Harbor &amp; Pine SOPs</span>
+          <Logo className="h-7 w-7" />
         </div>
 
-        <div ref={scrollRef} className="scroll-soft flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[760px] px-4 pb-48 pt-10 sm:px-6 md:pt-16">
-            {empty ? (
-              <EmptyState onPick={ask} sopCount={sops.length} />
-            ) : (
-              <div className="space-y-7">
-                {messages.map((m) => (
-                  <MessageView key={m.id} message={m} />
-                ))}
-                {busy && <ThinkingView />}
-              </div>
-            )}
-          </div>
+        <div
+          ref={scrollRef}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+          }}
+          className="scroll-soft flex-1 overflow-y-auto"
+        >
+          {empty ? (
+            <div className="flex h-full flex-col items-center justify-center px-4 pb-52">
+              <Logo className="mb-5 h-14 w-14 rise-in" />
+              <Signature text="Welcome to Harbor" fontSize={52} duration={1.6} delay={0.15} />
+            </div>
+          ) : (
+            <div className="mx-auto w-full max-w-[760px] space-y-7 px-4 pb-48 pt-10 sm:px-6 md:pt-14">
+              {messages.map((m) => (
+                <MessageView
+                  key={m.id}
+                  message={m}
+                  typing={m.id === typingId}
+                  onTypingProgress={scrollToEnd}
+                  onTypingDone={() => setTypingId(null)}
+                />
+              ))}
+              {busy && <ThinkingView />}
+            </div>
+          )}
         </div>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0">
@@ -148,41 +168,27 @@ export function ChatApp({ email, sessions: initialSessions, sessionId: initialSe
                 {error}
               </p>
             )}
-            <Composer disabled={busy} onSend={ask} autoFocus />
-            <p className="mt-2.5 text-center text-[11.5px] font-medium text-white/80 [text-shadow:0_1px_8px_rgba(10,16,40,0.6)]">
+            {empty && !busy && (
+              <div className="mb-3 flex flex-wrap justify-center gap-2">
+                {SUGGESTIONS.map((s, i) => (
+                  <button
+                    key={s}
+                    onClick={() => ask(s)}
+                    className="glass-white rise-in rounded-full px-4 py-2 text-[13.5px] text-white transition hover:bg-white/25"
+                    style={{ animationDelay: `${900 + i * 120}ms` }}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
+            <Composer disabled={busy || !!typingId} onSend={ask} autoFocus />
+            <p className="mt-2.5 text-center text-[12px] font-medium text-[#2a3566]">
               Answers come only from the SOPs. Always check the source before replying to a guest.
             </p>
           </div>
         </div>
       </main>
-    </div>
-  );
-}
-
-function EmptyState({ onPick, sopCount }: { onPick: (q: string) => void; sopCount: number }) {
-  return (
-    <div className="flex min-h-[52vh] flex-col justify-center rise-in">
-      <h1 className="text-[34px] font-semibold leading-tight tracking-tight sm:text-[44px]">
-        <span className="bg-gradient-to-r from-[#dbe8ff] via-[#a9c1ff] to-[#8b7dff] bg-clip-text text-transparent">Hi there.</span>
-        <br />
-        <span className="text-white/45">What do you need to know?</span>
-      </h1>
-      <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-ink-soft">
-        Ask in plain English. You get a short answer taken only from the {sopCount} Harbor &amp; Pine SOPs, with the SOP and
-        section it came from.
-      </p>
-      <div className="mt-8 grid gap-2.5 sm:grid-cols-2">
-        {SUGGESTIONS.map((s, i) => (
-          <button
-            key={s}
-            onClick={() => onPick(s)}
-            className="glass group rounded-2xl px-4 py-3.5 text-left text-[14px] leading-snug text-ink-soft transition hover:bg-white/[0.08] hover:text-white rise-in"
-            style={{ animationDelay: `${120 + i * 60}ms` }}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ChatSessionRow } from "@/lib/types";
 import { signOut } from "@/app/login/actions";
-import { Logo } from "./logo";
+import { Wordmark } from "./logo";
 
 export type SopSummary = { slug: string; title: string; sections: number };
 
@@ -48,19 +48,15 @@ export function Sidebar({ email, sessions, activeId, sops, open, onClose, onDele
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center gap-2.5 px-5 pb-4 pt-5">
-          <Logo className="h-8 w-8" />
-          <div className="min-w-0">
-            <p className="text-[14px] font-semibold leading-tight text-white">Harbor &amp; Pine</p>
-            <p className="text-[12px] leading-tight text-ink-faint">SOP assistant</p>
-          </div>
+        <div className="px-5 pb-5 pt-6">
+          <Wordmark />
         </div>
 
         <div className="px-3">
           <Link
             href="/"
             onClick={onClose}
-            className="glass flex h-11 items-center gap-2.5 rounded-full px-4 text-[14px] font-medium text-white transition hover:bg-white/[0.09]"
+            className="flex h-11 items-center justify-center gap-2 rounded-full bg-white text-[14px] font-semibold text-[#0b1226] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] transition hover:bg-[#e6eeff]"
           >
             <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               <path d="M10 4.5v11M4.5 10h11" />
@@ -82,12 +78,11 @@ export function Sidebar({ email, sessions, activeId, sops, open, onClose, onDele
                       <Link
                         href={`/c/${s.id}`}
                         onClick={onClose}
-                        className={`flex items-center gap-2.5 rounded-full py-2 pl-3 pr-9 text-[13.5px] transition ${
+                        className={`block truncate rounded-full py-2 pl-4 pr-9 text-[13.5px] transition ${
                           active ? "bg-white/[0.09] text-white" : "text-ink-soft hover:bg-white/[0.05] hover:text-white"
                         }`}
                       >
-                        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${active ? "bg-[#9cc4ff]" : "bg-white/20"}`} />
-                        <span className="truncate">{s.title}</span>
+                        {s.title}
                       </Link>
                       <button
                         onClick={() => onDelete(s.id)}
@@ -132,7 +127,7 @@ export function Sidebar({ email, sessions, activeId, sops, open, onClose, onDele
           )}
 
           <div className="mt-1 flex items-center gap-2.5 rounded-2xl px-3 py-2">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a9c1ff] to-[#7a5cff] text-[13px] font-semibold uppercase text-[#0b1226]">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-[13px] font-semibold uppercase text-[#0b1226] shadow-[0_4px_14px_-6px_rgba(0,0,0,0.5)]">
               {email.slice(0, 1) || "?"}
             </span>
             <span className="min-w-0 flex-1 truncate text-[13px] text-ink-soft">{email}</span>
