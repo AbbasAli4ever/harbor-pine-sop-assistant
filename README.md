@@ -2,7 +2,7 @@
 
 A web app where a virtual assistant (VA) at a short-term rental company asks a question in plain English and gets a short answer taken **only** from the company's SOPs, with the SOP name and section it came from.
 
-- **Live app:** _LIVE_URL_
+- **Live app:** https://harbor-pine-sop-assistant.vercel.app (demo login: `demo@harborpine.test` / `HarborPine-Demo-2026`, or create your own account)
 - **Stack:** Next.js 16 (App Router) on Vercel, Vercel AI SDK 7 with OpenAI, Supabase (Auth + Postgres)
 
 ## What it does
@@ -50,6 +50,7 @@ Question ──► /api/chat (checks login)
 | `src/proxy.ts` | Refreshes the Supabase session and redirects signed-out users |
 | `supabase/migrations/0001_chat.sql` | Tables and row level security policies |
 | `src/components/` | Chat UI, sidebar, moving wave background |
+| `scripts/eval.mts` | Test questions for the answer engine (`pnpm eval`) |
 
 ## Run it locally
 
@@ -78,6 +79,14 @@ In Supabase **Authentication → Sign In / Providers → Email**, turn off "Conf
 ```bash
 pnpm dev        # http://localhost:3000
 ```
+
+### Test the answers
+
+```bash
+pnpm eval
+```
+
+Runs 17 real questions through the answer engine (covered, partly covered, not covered, a prompt-injection attempt and an off-topic question), a follow-up question that needs the earlier turn, and a check that the guard rejects a made-up price and a made-up quote. Last run: 19/19 as expected, about 2 to 5 seconds per answer.
 
 ### Adding or editing an SOP
 

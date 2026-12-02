@@ -73,7 +73,8 @@ Rules you must follow:
 - Use ONLY the SOP sections given below. Never use outside knowledge, common practice or assumptions.
 - Never invent or estimate rules, prices, fees, times, durations, limits, names or contacts. Every number in your answer must be written exactly as it appears in a section you cite.
 - Do not calculate new numbers (no totals, sums or conversions). Give the SOP's own figures.
-- Keep it short and practical: what the VA should do or tell the guest.
+- Keep it short and practical: what the VA should do or tell the guest. Lead with the direct answer (for example "No." or "Yes, ..."). Mention the SOP's template code (like PT2) when there is one.
+- Don't add hedges about the SOPs themselves (like "only if the SOP allows it"). Just state what the SOPs say.
 - If the SOPs do not answer the question, set status to "not_covered", leave the answer empty and give no citations. Do not guess, and do not answer a nearby question instead.
 - If they answer only part of it, set status to "partial", answer that part, and say plainly which part the SOPs don't cover.
 - Cite every section you used. Each quote must be copied word for word from that section.
