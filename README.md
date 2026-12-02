@@ -2,7 +2,7 @@
 
 A web app where a virtual assistant (VA) at a short-term rental company asks a question in plain English and gets a short answer taken **only** from the company's SOPs, with the SOP name and section it came from.
 
-- **Live app:** https://harbor-pine-sop-assistant.vercel.app (demo login: `demo@harborpine.test` / `HarborPine-Demo-2026`, or create your own account)
+- **Live app:** https://harbor-pine-sop-assistant.vercel.app (test login: `abbasali44ever@gmail.com` / password sent with the submission)
 - **Stack:** Next.js 16 (App Router) on Vercel, Vercel AI SDK 7 with OpenAI, Supabase (Auth + Postgres)
 
 ## What it does
@@ -14,7 +14,7 @@ A web app where a virtual assistant (VA) at a short-term rental company asks a q
 | 3. Answers only from the SOPs, with the source | The model returns structured output: a short answer plus citations (section id + a word-for-word quote). Each answer shows its sources as cards (SOP, section, and the quote when expanded). The server checks every citation and every figure before the answer is shown (see below). |
 | 4. Says so when the SOPs don't cover it | The model must return `not_covered` when the SOPs don't answer the question, and the app shows a fixed "The SOPs don't cover this" message. Partly covered questions are labelled as such. |
 | 5. Chat history per session | Each chat is a session stored in Supabase (`chat_sessions`, `chat_messages`). The sidebar lists them by date, and each one opens at `/c/<id>` with all earlier questions and answers. |
-| 6. Login required | Supabase Auth with email and password. `src/proxy.ts` redirects signed-out visitors to `/login`, and every page and API route checks the user again on the server. Row level security means a user can only read their own chats. |
+| 6. Login required | Supabase Auth with email and password. There is no public sign-up: accounts are created by an admin, and sign-ups are switched off in Supabase too, so the API can't be used to make one. `src/proxy.ts` redirects signed-out visitors to `/login`, and every page and API route checks the user again on the server. Row level security means a user can only read their own chats. |
 | 7. Deployed | Vercel (link above). |
 
 ## How it works
@@ -74,7 +74,7 @@ OPENAI_REASONING_EFFORT=low
 
 Create the tables: run `supabase/migrations/0001_chat.sql` in the Supabase SQL editor (or `supabase db push` with the CLI linked to your project).
 
-In Supabase **Authentication → Sign In / Providers → Email**, turn off "Confirm email" if you want new accounts to log in straight away. If you leave it on, set **Authentication → URL Configuration → Site URL** to your app URL so the confirmation link lands on `/auth/callback`.
+Create users in Supabase **Authentication → Users → Add user** (tick "Auto confirm"). The app has no sign-up page. To match the live setup, also turn off **Authentication → Sign In / Providers → Allow new users to sign up**.
 
 ```bash
 pnpm dev        # http://localhost:3000
@@ -101,4 +101,4 @@ Add or edit a markdown file in `sops/`. Use a `#` title (for example `# SOP 11: 
 - **Follow-up questions use the last 6 messages** of the chat. Very long chats lose older context.
 - **No roles or admin view.** Every signed-in user is a VA and sees only their own chats.
 - **No rate limiting** beyond what OpenAI and Supabase enforce.
-- **Email and password only.** No password reset screen or social login.
+- **Email and password only, admin-created accounts.** No sign-up, password reset screen or social login.
